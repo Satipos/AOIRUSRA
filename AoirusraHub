@@ -1,100 +1,121 @@
--- [ Velocity Executor - Star Farming Script ]
--- Created with Rayfield-inspired design
+--[[
+    Star Farm Script - Professional Edition
+    Для Velocity Executor
+    Автор: GitHub
+]]
 
+-- Services
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
--- Главное окно
+-- Colors
+local ColorPalette = {
+    Background = Color3.fromRGB(20, 20, 25),
+    Secondary = Color3.fromRGB(30, 30, 40),
+    Accent = Color3.fromRGB(0, 150, 255),
+    Text = Color3.fromRGB(240, 240, 240),
+    SubText = Color3.fromRGB(180, 180, 180),
+    Success = Color3.fromRGB(0, 180, 90),
+    Error = Color3.fromRGB(220, 80, 80),
+    Warning = Color3.fromRGB(255, 150, 0)
+}
+
+-- UI Creation
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "StarFarmUI"
+ScreenGui.Name = "StarFarmUI_Professional"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
+-- Protection
 if gethui then
     ScreenGui.Parent = gethui()
 elseif syn and syn.protect_gui then
     syn.protect_gui(ScreenGui)
     ScreenGui.Parent = game:GetService("CoreGui")
-else
+elseif game:GetService("CoreGui"):FindFirstChild("RobloxGui") then
     ScreenGui.Parent = game:GetService("CoreGui")
+else
+    ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 
--- Конфигурация цветов
-local ColorPalette = {
-    Background = Color3.fromRGB(25, 25, 30),
-    Secondary = Color3.fromRGB(35, 35, 45),
-    Accent = Color3.fromRGB(0, 170, 255),
-    Text = Color3.fromRGB(255, 255, 255),
-    SubText = Color3.fromRGB(200, 200, 200),
-    Success = Color3.fromRGB(0, 200, 100),
-    Error = Color3.fromRGB(255, 100, 100)
-}
+-- Main Container
+local MainContainer = Instance.new("Frame")
+MainContainer.Name = "MainContainer"
+MainContainer.Size = UDim2.new(0, 500, 0, 600)
+MainContainer.Position = UDim2.new(0.5, -250, 0.5, -300)
+MainContainer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainContainer.BackgroundTransparency = 0.3
+MainContainer.BorderSizePixel = 0
+MainContainer.Parent = ScreenGui
 
--- Основное окно
+-- Main Frame
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 500, 0, 600)
-MainFrame.Position = UDim2.new(0.5, -250, 0.5, -300)
+MainFrame.Size = UDim2.new(1, 0, 1, 0)
 MainFrame.BackgroundColor3 = ColorPalette.Background
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
-MainFrame.Parent = ScreenGui
+MainFrame.Parent = MainContainer
 
--- Скругленные углы
+-- Corners
 local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.CornerRadius = UDim.new(0, 14)
 UICorner.Parent = MainFrame
 
--- Тень
+-- Stroke
 local UIStroke = Instance.new("UIStroke")
-UIStroke.Color = Color3.fromRGB(60, 60, 70)
+UIStroke.Color = Color3.fromRGB(50, 50, 60)
 UIStroke.Thickness = 2
 UIStroke.Parent = MainFrame
 
--- Заголовок
+-- Title Bar
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 50)
 TitleBar.BackgroundColor3 = ColorPalette.Secondary
 TitleBar.BorderSizePixel = 0
+TitleBar.ZIndex = 2
 TitleBar.Parent = MainFrame
 
 local TitleBarCorner = Instance.new("UICorner")
-TitleBarCorner.CornerRadius = UDim.new(0, 12)
+TitleBarCorner.CornerRadius = UDim.new(0, 14)
 TitleBarCorner.Parent = TitleBar
 
+-- Title
 local Title = Instance.new("TextLabel")
 Title.Name = "Title"
 Title.Size = UDim2.new(1, -100, 1, 0)
-Title.Position = UDim2.new(0, 15, 0, 0)
+Title.Position = UDim2.new(0, 20, 0, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "🌟 Star Farm Script"
+Title.Text = "⭐ Star Farm Professional"
 Title.TextColor3 = ColorPalette.Text
-Title.TextSize = 20
+Title.TextSize = 22
 Title.Font = Enum.Font.GothamSemibold
 Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.ZIndex = 2
 Title.Parent = TitleBar
 
--- Кнопка закрытия
+-- Close Button
 local CloseButton = Instance.new("TextButton")
 CloseButton.Name = "CloseButton"
-CloseButton.Size = UDim2.new(0, 30, 0, 30)
-CloseButton.Position = UDim2.new(1, -40, 0.5, -15)
-CloseButton.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
-CloseButton.Text = "✕"
+CloseButton.Size = UDim2.new(0, 36, 0, 36)
+CloseButton.Position = UDim2.new(1, -48, 0.5, -18)
+CloseButton.BackgroundColor3 = Color3.fromRGB(220, 70, 70)
+CloseButton.Text = "×"
 CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseButton.TextSize = 18
+CloseButton.TextSize = 24
 CloseButton.Font = Enum.Font.GothamBold
+CloseButton.ZIndex = 2
 CloseButton.Parent = TitleBar
 
 local CloseButtonCorner = Instance.new("UICorner")
 CloseButtonCorner.CornerRadius = UDim.new(0, 8)
 CloseButtonCorner.Parent = CloseButton
 
--- Контейнер для контента
+-- Content Area
 local Content = Instance.new("Frame")
 Content.Name = "Content"
 Content.Size = UDim2.new(1, -30, 1, -80)
@@ -102,380 +123,547 @@ Content.Position = UDim2.new(0, 15, 0, 65)
 Content.BackgroundTransparency = 1
 Content.Parent = MainFrame
 
--- Табы
+-- Tabs
+local TabContainer = Instance.new("Frame")
+TabContainer.Name = "TabContainer"
+TabContainer.Size = UDim2.new(1, 0, 0, 45)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = Content
+
 local TabButtons = Instance.new("Frame")
 TabButtons.Name = "TabButtons"
-TabButtons.Size = UDim2.new(1, 0, 0, 40)
+TabButtons.Size = UDim2.new(1, 0, 1, 0)
 TabButtons.BackgroundTransparency = 1
-TabButtons.Parent = Content
+TabButtons.Parent = TabContainer
 
--- Вкладка 1: Открытие кейсов
-local OpenTabButton = Instance.new("TextButton")
-OpenTabButton.Name = "OpenTabButton"
-OpenTabButton.Size = UDim2.new(0.5, -5, 1, 0)
-OpenTabButton.Position = UDim2.new(0, 0, 0, 0)
-OpenTabButton.BackgroundColor3 = ColorPalette.Accent
-OpenTabButton.Text = "🎁 Открытие кейсов"
-OpenTabButton.TextColor3 = ColorPalette.Text
-OpenTabButton.TextSize = 16
-OpenTabButton.Font = Enum.Font.GothamSemibold
-OpenTabButton.Parent = TabButtons
-
-local OpenTabButtonCorner = Instance.new("UICorner")
-OpenTabButtonCorner.CornerRadius = UDim.new(0, 8)
-OpenTabButtonCorner.Parent = OpenTabButton
-
--- Вкладка 2: Продажа
-local SellTabButton = Instance.new("TextButton")
-SellTabButton.Name = "SellTabButton"
-SellTabButton.Size = UDim2.new(0.5, -5, 1, 0)
-SellTabButton.Position = UDim2.new(0.5, 5, 0, 0)
-SellTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-SellTabButton.Text = "💰 Продажа предметов"
-SellTabButton.TextColor3 = ColorPalette.SubText
-SellTabButton.TextSize = 16
-SellTabButton.Font = Enum.Font.GothamSemibold
-SellTabButton.Parent = TabButtons
-
-local SellTabButtonCorner = Instance.new("UICorner")
-SellTabButtonCorner.CornerRadius = UDim.new(0, 8)
-SellTabButtonCorner.Parent = SellTabButton
-
--- Секция открытия кейсов
-local OpenSection = Instance.new("Frame")
-OpenSection.Name = "OpenSection"
-OpenSection.Size = UDim2.new(1, 0, 1, -50)
-OpenSection.Position = UDim2.new(0, 0, 0, 50)
-OpenSection.BackgroundTransparency = 1
-OpenSection.Visible = true
-OpenSection.Parent = Content
-
--- Секция продажи
-local SellSection = Instance.new("Frame")
-SellSection.Name = "SellSection"
-SellSection.Size = UDim2.new(1, 0, 1, -50)
-SellSection.Position = UDim2.new(0, 0, 0, 50)
-SellSection.BackgroundTransparency = 1
-SellSection.Visible = false
-SellSection.Parent = Content
-
--- Список кейсов
-local Cases = {
-    "Gold",
-    "Dark",
-    "Frozen Heart",
-    "Oligarch",
-    "Bubble Gum",
-    "Cats",
-    "Bloody Night",
-    "G63",
-    "Porsche 911",
-    "Luxury",
-    "Monarch",
-    "Durov",
-    "Redo",
-    "Festive",
-    "Santa"
+-- Tabs List
+local Tabs = {
+    {Name = "Open", Text = "🎁 Открытие", Icon = "📦"},
+    {Name = "Sell", Text = "💰 Продажа", Icon = "💵"},
+    {Name = "Settings", Text = "⚙ Настройки", Icon = "⚙"}
 }
 
--- Dropdown для выбора кейса
-local CaseDropdown = Instance.new("Frame")
-CaseDropdown.Name = "CaseDropdown"
-CaseDropdown.Size = UDim2.new(1, 0, 0, 40)
-CaseDropdown.BackgroundColor3 = ColorPalette.Secondary
-CaseDropdown.Parent = OpenSection
+-- Create Tabs
+for i, tab in ipairs(Tabs) do
+    local TabButton = Instance.new("TextButton")
+    TabButton.Name = tab.Name .. "Tab"
+    TabButton.Size = UDim2.new(0.33, -5, 1, 0)
+    TabButton.Position = UDim2.new((i-1)/3, 0, 0, 0)
+    TabButton.BackgroundColor3 = i == 1 and ColorPalette.Accent or Color3.fromRGB(40, 40, 50)
+    TabButton.Text = tab.Icon .. " " .. tab.Text
+    TabButton.TextColor3 = ColorPalette.Text
+    TabButton.TextSize = 15
+    TabButton.Font = Enum.Font.GothamSemibold
+    TabButton.Parent = TabButtons
+    
+    local TabCorner = Instance.new("UICorner")
+    TabCorner.CornerRadius = UDim.new(0, 8)
+    TabCorner.Parent = TabButton
+end
 
-local CaseDropdownCorner = Instance.new("UICorner")
-CaseDropdownCorner.CornerRadius = UDim.new(0, 8)
-CaseDropdownCorner.Parent = CaseDropdown
+-- Tab Content Frames
+local TabContents = Instance.new("Frame")
+TabContents.Name = "TabContents"
+TabContents.Size = UDim2.new(1, 0, 1, -50)
+TabContents.Position = UDim2.new(0, 0, 0, 55)
+TabContents.BackgroundTransparency = 1
+TabContents.Parent = Content
 
-local CaseDropdownText = Instance.new("TextLabel")
-CaseDropdownText.Name = "CaseDropdownText"
-CaseDropdownText.Size = UDim2.new(1, -50, 1, 0)
-CaseDropdownText.Position = UDim2.new(0, 15, 0, 0)
-CaseDropdownText.BackgroundTransparency = 1
-CaseDropdownText.Text = "Выберите кейс..."
-CaseDropdownText.TextColor3 = ColorPalette.SubText
-CaseDropdownText.TextSize = 16
-CaseDropdownText.Font = Enum.Font.Gotham
-CaseDropdownText.TextXAlignment = Enum.TextXAlignment.Left
-CaseDropdownText.Parent = CaseDropdown
+-- Open Tab
+local OpenTab = Instance.new("Frame")
+OpenTab.Name = "OpenTab"
+OpenTab.Size = UDim2.new(1, 0, 1, 0)
+OpenTab.BackgroundTransparency = 1
+OpenTab.Visible = true
+OpenTab.Parent = TabContents
 
-local CaseDropdownArrow = Instance.new("TextLabel")
-CaseDropdownArrow.Name = "CaseDropdownArrow"
-CaseDropdownArrow.Size = UDim2.new(0, 20, 0, 20)
-CaseDropdownArrow.Position = UDim2.new(1, -35, 0.5, -10)
-CaseDropdownArrow.BackgroundTransparency = 1
-CaseDropdownArrow.Text = "▼"
-CaseDropdownArrow.TextColor3 = ColorPalette.SubText
-CaseDropdownArrow.TextSize = 16
-CaseDropdownArrow.Font = Enum.Font.GothamBold
-CaseDropdownArrow.Parent = CaseDropdown
+-- Case Selection
+local CaseSelection = Instance.new("Frame")
+CaseSelection.Name = "CaseSelection"
+CaseSelection.Size = UDim2.new(1, 0, 0, 120)
+CaseSelection.BackgroundColor3 = ColorPalette.Secondary
+CaseSelection.Parent = OpenTab
 
-local CaseDropdownButton = Instance.new("TextButton")
-CaseDropdownButton.Name = "CaseDropdownButton"
-CaseDropdownButton.Size = UDim2.new(1, 0, 1, 0)
-CaseDropdownButton.BackgroundTransparency = 1
-CaseDropdownButton.Text = ""
-CaseDropdownButton.Parent = CaseDropdown
+local CaseSelectionCorner = Instance.new("UICorner")
+CaseSelectionCorner.CornerRadius = UDim.new(0, 10)
+CaseSelectionCorner.Parent = CaseSelection
 
--- Dropdown меню
-local CaseDropdownMenu = Instance.new("ScrollingFrame")
-CaseDropdownMenu.Name = "CaseDropdownMenu"
-CaseDropdownMenu.Size = UDim2.new(1, 0, 0, 200)
-CaseDropdownMenu.Position = UDim2.new(0, 0, 1, 5)
-CaseDropdownMenu.BackgroundColor3 = ColorPalette.Secondary
-CaseDropdownMenu.BorderSizePixel = 0
-CaseDropdownMenu.ScrollBarThickness = 3
-CaseDropdownMenu.ScrollBarImageColor3 = ColorPalette.Accent
-CaseDropdownMenu.Visible = false
-CaseDropdownMenu.CanvasSize = UDim2.new(0, 0, 0, 0)
-CaseDropdownMenu.AutomaticCanvasSize = Enum.AutomaticSize.Y
-CaseDropdownMenu.Parent = OpenSection
+-- Case Label
+local CaseLabel = Instance.new("TextLabel")
+CaseLabel.Name = "CaseLabel"
+CaseLabel.Size = UDim2.new(1, -20, 0, 30)
+CaseLabel.Position = UDim2.new(0, 10, 0, 10)
+CaseLabel.BackgroundTransparency = 1
+CaseLabel.Text = "Выберите кейс:"
+CaseLabel.TextColor3 = ColorPalette.Text
+CaseLabel.TextSize = 16
+CaseLabel.Font = Enum.Font.Gotham
+CaseLabel.TextXAlignment = Enum.TextXAlignment.Left
+CaseLabel.Parent = CaseSelection
 
-local CaseDropdownMenuCorner = Instance.new("UICorner")
-CaseDropdownMenuCorner.CornerRadius = UDim.new(0, 8)
-CaseDropdownMenuCorner.Parent = CaseDropdownMenu
+-- Cases Grid
+local Cases = {
+    "Gold", "Dark", "Frozen Heart", "Oligarch", "Bubble Gum",
+    "Cats", "Bloody Night", "G63", "Porsche 911", "Luxury",
+    "Monarch", "Durov", "Redo", "Festive", "Santa"
+}
 
-local UIListLayout = Instance.new("UIListLayout")
-UIListLayout.Padding = UDim.new(0, 2)
-UIListLayout.Parent = CaseDropdownMenu
+local CasesGrid = Instance.new("ScrollingFrame")
+CasesGrid.Name = "CasesGrid"
+CasesGrid.Size = UDim2.new(1, -20, 0, 70)
+CasesGrid.Position = UDim2.new(0, 10, 0, 45)
+CasesGrid.BackgroundTransparency = 1
+CasesGrid.ScrollBarThickness = 3
+CasesGrid.ScrollBarImageColor3 = ColorPalette.Accent
+CasesGrid.CanvasSize = UDim2.new(0, 0, 0, 0)
+CasesGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y
+CasesGrid.Parent = CaseSelection
 
--- Создание элементов dropdown
+local CasesLayout = Instance.new("UIGridLayout")
+CasesLayout.CellSize = UDim2.new(0, 90, 0, 30)
+CasesLayout.CellPadding = UDim2.new(0, 5, 0, 5)
+CasesLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+CasesLayout.Parent = CasesGrid
+
+-- Create Case Buttons
+local SelectedCase = nil
+local CaseButtons = {}
+
 for i, caseName in ipairs(Cases) do
-    local CaseOption = Instance.new("TextButton")
-    CaseOption.Name = caseName
-    CaseOption.Size = UDim2.new(1, -10, 0, 40)
-    CaseOption.Position = UDim2.new(0, 5, 0, (i-1)*42)
-    CaseOption.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    CaseOption.Text = caseName
-    CaseOption.TextColor3 = ColorPalette.Text
-    CaseOption.TextSize = 16
-    CaseOption.Font = Enum.Font.Gotham
-    CaseOption.Parent = CaseDropdownMenu
+    local CaseButton = Instance.new("TextButton")
+    CaseButton.Name = caseName
+    CaseButton.Size = UDim2.new(0, 90, 0, 30)
+    CaseButton.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+    CaseButton.Text = caseName
+    CaseButton.TextColor3 = ColorPalette.SubText
+    CaseButton.TextSize = 12
+    CaseButton.Font = Enum.Font.Gotham
+    CaseButton.TextWrapped = true
+    CaseButton.Parent = CasesGrid
     
-    local CaseOptionCorner = Instance.new("UICorner")
-    CaseOptionCorner.CornerRadius = UDim.new(0, 6)
-    CaseOptionCorner.Parent = CaseOption
+    local CaseCorner = Instance.new("UICorner")
+    CaseCorner.CornerRadius = UDim.new(0, 6)
+    CaseCorner.Parent = CaseButton
     
-    CaseOption.MouseButton1Click:Connect(function()
-        CaseDropdownText.Text = caseName
-        CaseDropdownText.TextColor3 = ColorPalette.Text
-        CaseDropdownMenu.Visible = false
-        CaseDropdownArrow.Text = "▼"
+    CaseButtons[caseName] = CaseButton
+    
+    CaseButton.MouseButton1Click:Connect(function()
+        if SelectedCase == caseName then
+            SelectedCase = nil
+            TweenObject(CaseButton, {BackgroundColor3 = Color3.fromRGB(50, 50, 60)}, 0.2)
+            CaseButton.TextColor3 = ColorPalette.SubText
+        else
+            if SelectedCase then
+                TweenObject(CaseButtons[SelectedCase], {BackgroundColor3 = Color3.fromRGB(50, 50, 60)}, 0.2)
+                CaseButtons[SelectedCase].TextColor3 = ColorPalette.SubText
+            end
+            SelectedCase = caseName
+            TweenObject(CaseButton, {BackgroundColor3 = ColorPalette.Accent}, 0.2)
+            CaseButton.TextColor3 = ColorPalette.Text
+        end
     end)
 end
 
--- Поле для количества
-local AmountFrame = Instance.new("Frame")
-AmountFrame.Name = "AmountFrame"
-AmountFrame.Size = UDim2.new(1, 0, 0, 40)
-AmountFrame.Position = UDim2.new(0, 0, 0, 55)
-AmountFrame.BackgroundColor3 = ColorPalette.Secondary
-AmountFrame.Parent = OpenSection
+-- Amount Control
+local AmountControl = Instance.new("Frame")
+AmountControl.Name = "AmountControl"
+AmountControl.Size = UDim2.new(1, 0, 0, 80)
+AmountControl.Position = UDim2.new(0, 0, 0, 130)
+AmountControl.BackgroundColor3 = ColorPalette.Secondary
+AmountControl.Parent = OpenTab
 
-local AmountFrameCorner = Instance.new("UICorner")
-AmountFrameCorner.CornerRadius = UDim.new(0, 8)
-AmountFrameCorner.Parent = AmountFrame
+local AmountControlCorner = Instance.new("UICorner")
+AmountControlCorner.CornerRadius = UDim.new(0, 10)
+AmountControlCorner.Parent = AmountControl
 
-local AmountText = Instance.new("TextLabel")
-AmountText.Name = "AmountText"
-AmountText.Size = UDim2.new(0, 150, 1, 0)
-AmountText.Position = UDim2.new(0, 15, 0, 0)
-AmountText.BackgroundTransparency = 1
-AmountText.Text = "Количество открытий:"
-AmountText.TextColor3 = ColorPalette.Text
-AmountText.TextSize = 16
-AmountText.Font = Enum.Font.Gotham
-AmountText.TextXAlignment = Enum.TextXAlignment.Left
-AmountText.Parent = AmountFrame
+local AmountLabel = Instance.new("TextLabel")
+AmountLabel.Name = "AmountLabel"
+AmountLabel.Size = UDim2.new(0.5, -10, 0.5, -10)
+AmountLabel.Position = UDim2.new(0, 15, 0, 15)
+AmountLabel.BackgroundTransparency = 1
+AmountLabel.Text = "Количество открытий:"
+AmountLabel.TextColor3 = ColorPalette.Text
+AmountLabel.TextSize = 16
+AmountLabel.Font = Enum.Font.Gotham
+AmountLabel.TextXAlignment = Enum.TextXAlignment.Left
+AmountLabel.Parent = AmountControl
 
 local AmountBox = Instance.new("TextBox")
 AmountBox.Name = "AmountBox"
-AmountBox.Size = UDim2.new(0, 100, 0, 30)
-AmountBox.Position = UDim2.new(1, -125, 0.5, -15)
+AmountBox.Size = UDim2.new(0.4, -20, 0, 35)
+AmountBox.Position = UDim2.new(0.6, 0, 0.5, -17.5)
 AmountBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-AmountBox.Text = "10"
 AmountBox.TextColor3 = ColorPalette.Text
+AmountBox.Text = "10"
 AmountBox.TextSize = 16
 AmountBox.Font = Enum.Font.Gotham
 AmountBox.PlaceholderText = "Количество"
-AmountBox.Parent = AmountFrame
+AmountBox.PlaceholderColor3 = ColorPalette.SubText
+AmountBox.Parent = AmountControl
 
 local AmountBoxCorner = Instance.new("UICorner")
 AmountBoxCorner.CornerRadius = UDim.new(0, 6)
 AmountBoxCorner.Parent = AmountBox
 
--- Кнопка запуска
-local StartButton = Instance.new("TextButton")
-StartButton.Name = "StartButton"
-StartButton.Size = UDim2.new(1, 0, 0, 50)
-StartButton.Position = UDim2.new(0, 0, 0, 110)
-StartButton.BackgroundColor3 = ColorPalette.Success
-StartButton.Text = "🚀 НАЧАТЬ ФАРМ"
-StartButton.TextColor3 = ColorPalette.Text
-StartButton.TextSize = 18
-StartButton.Font = Enum.Font.GothamBold
-StartButton.Parent = OpenSection
+-- Options
+local OptionsFrame = Instance.new("Frame")
+OptionsFrame.Name = "OptionsFrame"
+OptionsFrame.Size = UDim2.new(1, 0, 0, 120)
+OptionsFrame.Position = UDim2.new(0, 0, 0, 220)
+OptionsFrame.BackgroundColor3 = ColorPalette.Secondary
+OptionsFrame.Parent = OpenTab
 
-local StartButtonCorner = Instance.new("UICorner")
-StartButtonCorner.CornerRadius = UDim.new(0, 10)
-StartButtonCorner.Parent = StartButton
+local OptionsCorner = Instance.new("UICorner")
+OptionsCorner.CornerRadius = UDim.new(0, 10)
+OptionsCorner.Parent = OptionsFrame
 
--- Чекбокс автопродажи
-local AutoSellFrame = Instance.new("Frame")
-AutoSellFrame.Name = "AutoSellFrame"
-AutoSellFrame.Size = UDim2.new(1, 0, 0, 40)
-AutoSellFrame.Position = UDim2.new(0, 0, 0, 175)
-AutoSellFrame.BackgroundColor3 = ColorPalette.Secondary
-AutoSellFrame.Parent = OpenSection
-
-local AutoSellFrameCorner = Instance.new("UICorner")
-AutoSellFrameCorner.CornerRadius = UDim.new(0, 8)
-AutoSellFrameCorner.Parent = AutoSellFrame
-
+-- Auto Sell Toggle
 local AutoSellToggle = Instance.new("TextButton")
 AutoSellToggle.Name = "AutoSellToggle"
-AutoSellToggle.Size = UDim2.new(0, 30, 0, 30)
-AutoSellToggle.Position = UDim2.new(0, 15, 0.5, -15)
+AutoSellToggle.Size = UDim2.new(0, 35, 0, 35)
+AutoSellToggle.Position = UDim2.new(0, 15, 0, 15)
 AutoSellToggle.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
 AutoSellToggle.Text = ""
-AutoSellToggle.Parent = AutoSellFrame
+AutoSellToggle.Parent = OptionsFrame
 
 local AutoSellToggleCorner = Instance.new("UICorner")
 AutoSellToggleCorner.CornerRadius = UDim.new(0, 6)
 AutoSellToggleCorner.Parent = AutoSellToggle
 
-local AutoSellText = Instance.new("TextLabel")
-AutoSellText.Name = "AutoSellText"
-AutoSellText.Size = UDim2.new(1, -60, 1, 0)
-AutoSellText.Position = UDim2.new(0, 60, 0, 0)
-AutoSellText.BackgroundTransparency = 1
-AutoSellText.Text = "Автопродажа после открытия"
-AutoSellText.TextColor3 = ColorPalette.Text
-AutoSellText.TextSize = 16
-AutoSellText.Font = Enum.Font.Gotham
-AutoSellText.TextXAlignment = Enum.TextXAlignment.Left
-AutoSellText.Parent = AutoSellFrame
+local AutoSellLabel = Instance.new("TextLabel")
+AutoSellLabel.Name = "AutoSellLabel"
+AutoSellLabel.Size = UDim2.new(1, -70, 0, 35)
+AutoSellLabel.Position = UDim2.new(0, 60, 0, 15)
+AutoSellLabel.BackgroundTransparency = 1
+AutoSellLabel.Text = "Автопродажа после открытия"
+AutoSellLabel.TextColor3 = ColorPalette.Text
+AutoSellLabel.TextSize = 16
+AutoSellLabel.Font = Enum.Font.Gotham
+AutoSellLabel.TextXAlignment = Enum.TextXAlignment.Left
+AutoSellLabel.Parent = OptionsFrame
 
--- Статус
+-- Delay Control
+local DelayLabel = Instance.new("TextLabel")
+DelayLabel.Name = "DelayLabel"
+DelayLabel.Size = UDim2.new(0.5, -10, 0, 35)
+DelayLabel.Position = UDim2.new(0, 15, 0, 60)
+DelayLabel.BackgroundTransparency = 1
+DelayLabel.Text = "Задержка (сек):"
+DelayLabel.TextColor3 = ColorPalette.Text
+DelayLabel.TextSize = 16
+DelayLabel.Font = Enum.Font.Gotham
+DelayLabel.TextXAlignment = Enum.TextXAlignment.Left
+DelayLabel.Parent = OptionsFrame
+
+local DelayBox = Instance.new("TextBox")
+DelayBox.Name = "DelayBox"
+DelayBox.Size = UDim2.new(0.4, -20, 0, 35)
+DelayBox.Position = UDim2.new(0.6, 0, 0, 60)
+DelayBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+DelayBox.TextColor3 = ColorPalette.Text
+DelayBox.Text = "0.1"
+DelayBox.TextSize = 16
+DelayBox.Font = Enum.Font.Gotham
+DelayBox.PlaceholderText = "0.1"
+DelayBox.PlaceholderColor3 = ColorPalette.SubText
+DelayBox.Parent = OptionsFrame
+
+local DelayBoxCorner = Instance.new("UICorner")
+DelayBoxCorner.CornerRadius = UDim.new(0, 6)
+DelayBoxCorner.Parent = DelayBox
+
+-- Control Buttons
+local ControlButtons = Instance.new("Frame")
+ControlButtons.Name = "ControlButtons"
+ControlButtons.Size = UDim2.new(1, 0, 0, 100)
+ControlButtons.Position = UDim2.new(0, 0, 0, 350)
+ControlButtons.BackgroundTransparency = 1
+ControlButtons.Parent = OpenTab
+
+-- Start Button
+local StartButton = Instance.new("TextButton")
+StartButton.Name = "StartButton"
+StartButton.Size = UDim2.new(1, 0, 0, 50)
+StartButton.BackgroundColor3 = ColorPalette.Success
+StartButton.Text = "▶ НАЧАТЬ ФАРМ"
+StartButton.TextColor3 = ColorPalette.Text
+StartButton.TextSize = 18
+StartButton.Font = Enum.Font.GothamBold
+StartButton.Parent = ControlButtons
+
+local StartButtonCorner = Instance.new("UICorner")
+StartButtonCorner.CornerRadius = UDim.new(0, 10)
+StartButtonCorner.Parent = StartButton
+
+-- Stop Button
+local StopButton = Instance.new("TextButton")
+StopButton.Name = "StopButton"
+StopButton.Size = UDim2.new(1, 0, 0, 40)
+StopButton.Position = UDim2.new(0, 0, 0, 60)
+StopButton.BackgroundColor3 = ColorPalette.Error
+StopButton.Text = "⏹ ОСТАНОВИТЬ"
+StopButton.TextColor3 = ColorPalette.Text
+StopButton.TextSize = 16
+StopButton.Font = Enum.Font.GothamSemibold
+StopButton.Visible = false
+StopButton.Parent = ControlButtons
+
+local StopButtonCorner = Instance.new("UICorner")
+StopButtonCorner.CornerRadius = UDim.new(0, 8)
+StopButtonCorner.Parent = StopButton
+
+-- Status Display
 local StatusFrame = Instance.new("Frame")
 StatusFrame.Name = "StatusFrame"
 StatusFrame.Size = UDim2.new(1, 0, 0, 80)
-StatusFrame.Position = UDim2.new(0, 0, 0, 230)
+StatusFrame.Position = UDim2.new(0, 0, 0, 460)
 StatusFrame.BackgroundColor3 = ColorPalette.Secondary
-StatusFrame.Parent = OpenSection
+StatusFrame.Parent = OpenTab
 
-local StatusFrameCorner = Instance.new("UICorner")
-StatusFrameCorner.CornerRadius = UDim.new(0, 8)
-StatusFrameCorner.Parent = StatusFrame
+local StatusCorner = Instance.new("UICorner")
+StatusCorner.CornerRadius = UDim.new(0, 10)
+StatusCorner.Parent = StatusFrame
 
 local StatusText = Instance.new("TextLabel")
 StatusText.Name = "StatusText"
-StatusText.Size = UDim2.new(1, -30, 1, -20)
-StatusText.Position = UDim2.new(0, 15, 0, 10)
+StatusText.Size = UDim2.new(1, -20, 1, -20)
+StatusText.Position = UDim2.new(0, 10, 0, 10)
 StatusText.BackgroundTransparency = 1
-StatusText.Text = "Готов к работе..."
+StatusText.Text = "Готов к работе. Выберите кейс и настройте параметры."
 StatusText.TextColor3 = ColorPalette.SubText
 StatusText.TextSize = 14
 StatusText.Font = Enum.Font.Gotham
+StatusText.TextWrapped = true
 StatusText.TextXAlignment = Enum.TextXAlignment.Left
 StatusText.TextYAlignment = Enum.TextYAlignment.Top
-StatusText.TextWrapped = true
 StatusText.Parent = StatusFrame
 
--- Секция продажи
+-- Sell Tab
+local SellTab = Instance.new("Frame")
+SellTab.Name = "SellTab"
+SellTab.Size = UDim2.new(1, 0, 1, 0)
+SellTab.BackgroundTransparency = 1
+SellTab.Visible = false
+SellTab.Parent = TabContents
+
+-- Sell Content
+local SellContent = Instance.new("Frame")
+SellContent.Name = "SellContent"
+SellContent.Size = UDim2.new(1, 0, 1, 0)
+SellContent.BackgroundTransparency = 1
+SellContent.Parent = SellTab
+
+-- Sell All Button
 local SellAllButton = Instance.new("TextButton")
 SellAllButton.Name = "SellAllButton"
-SellAllButton.Size = UDim2.new(1, 0, 0, 50)
-SellAllButton.Position = UDim2.new(0, 0, 0, 10)
+SellAllButton.Size = UDim2.new(1, 0, 0, 60)
+SellAllButton.Position = UDim2.new(0, 0, 0, 20)
 SellAllButton.BackgroundColor3 = ColorPalette.Accent
 SellAllButton.Text = "💰 ПРОДАТЬ ВСЕ ПРЕДМЕТЫ"
 SellAllButton.TextColor3 = ColorPalette.Text
-SellAllButton.TextSize = 18
+SellAllButton.TextSize = 20
 SellAllButton.Font = Enum.Font.GothamBold
-SellAllButton.Parent = SellSection
+SellAllButton.Parent = SellContent
 
 local SellAllButtonCorner = Instance.new("UICorner")
-SellAllButtonCorner.CornerRadius = UDim.new(0, 10)
+SellAllButtonCorner.CornerRadius = UDim.new(0, 12)
 SellAllButtonCorner.Parent = SellAllButton
 
-local SellStatusFrame = Instance.new("Frame")
-SellStatusFrame.Name = "SellStatusFrame"
-SellStatusFrame.Size = UDim2.new(1, 0, 0, 80)
-SellStatusFrame.Position = UDim2.new(0, 0, 0, 75)
-SellStatusFrame.BackgroundColor3 = ColorPalette.Secondary
-SellStatusFrame.Parent = SellSection
+-- Sell Info
+local SellInfo = Instance.new("Frame")
+SellInfo.Name = "SellInfo"
+SellInfo.Size = UDim2.new(1, 0, 0, 120)
+SellInfo.Position = UDim2.new(0, 0, 0, 100)
+SellInfo.BackgroundColor3 = ColorPalette.Secondary
+SellInfo.Parent = SellContent
 
-local SellStatusFrameCorner = Instance.new("UICorner")
-SellStatusFrameCorner.CornerRadius = UDim.new(0, 8)
-SellStatusFrameCorner.Parent = SellStatusFrame
+local SellInfoCorner = Instance.new("UICorner")
+SellInfoCorner.CornerRadius = UDim.new(0, 10)
+SellInfoCorner.Parent = SellInfo
+
+local SellInfoText = Instance.new("TextLabel")
+SellInfoText.Name = "SellInfoText"
+SellInfoText.Size = UDim2.new(1, -20, 1, -20)
+SellInfoText.Position = UDim2.new(0, 10, 0, 10)
+SellInfoText.BackgroundTransparency = 1
+SellInfoText.Text = "Функция продажи продаст ВСЕ предметы в вашем инвентаре.\n\nБудьте осторожны!"
+SellInfoText.TextColor3 = ColorPalette.Text
+SellInfoText.TextSize = 14
+SellInfoText.Font = Enum.Font.Gotham
+SellInfoText.TextWrapped = true
+SellInfoText.Parent = SellInfo
+
+-- Sell Status
+local SellStatus = Instance.new("Frame")
+SellStatus.Name = "SellStatus"
+SellStatus.Size = UDim2.new(1, 0, 0, 80)
+SellStatus.Position = UDim2.new(0, 0, 0, 240)
+SellStatus.BackgroundColor3 = ColorPalette.Secondary
+SellStatus.Parent = SellContent
+
+local SellStatusCorner = Instance.new("UICorner")
+SellStatusCorner.CornerRadius = UDim.new(0, 10)
+SellStatusCorner.Parent = SellStatus
 
 local SellStatusText = Instance.new("TextLabel")
 SellStatusText.Name = "SellStatusText"
-SellStatusText.Size = UDim2.new(1, -30, 1, -20)
-SellStatusText.Position = UDim2.new(0, 15, 0, 10)
+SellStatusText.Size = UDim2.new(1, -20, 1, -20)
+SellStatusText.Position = UDim2.new(0, 10, 0, 10)
 SellStatusText.BackgroundTransparency = 1
-SellStatusText.Text = "Нажмите кнопку чтобы продать все предметы"
+SellStatusText.Text = "Статус: Ожидание действий..."
 SellStatusText.TextColor3 = ColorPalette.SubText
 SellStatusText.TextSize = 14
 SellStatusText.Font = Enum.Font.Gotham
-SellStatusText.TextXAlignment = Enum.TextXAlignment.Left
-SellStatusText.TextYAlignment = Enum.TextYAlignment.Top
 SellStatusText.TextWrapped = true
-SellStatusText.Parent = SellStatusFrame
+SellStatusText.Parent = SellStatus
 
--- Переменные
-local IsAutoSellEnabled = false
-local IsFarming = false
-local SelectedCase = nil
-local DragToggle, DragInput, DragStart, StartPos
+-- Settings Tab
+local SettingsTab = Instance.new("Frame")
+SettingsTab.Name = "SettingsTab"
+SettingsTab.Size = UDim2.new(1, 0, 1, 0)
+SettingsTab.BackgroundTransparency = 1
+SettingsTab.Visible = false
+SettingsTab.Parent = TabContents
 
--- Функции анимации
+-- Settings Content
+local SettingsContent = Instance.new("Frame")
+SettingsContent.Name = "SettingsContent"
+SettingsContent.Size = UDim2.new(1, 0, 1, 0)
+SettingsContent.BackgroundTransparency = 1
+SettingsContent.Parent = SettingsTab
+
+-- UI Settings
+local UISettings = Instance.new("Frame")
+UISettings.Name = "UISettings"
+UISettings.Size = UDim2.new(1, 0, 0, 180)
+UISettings.BackgroundColor3 = ColorPalette.Secondary
+UISettings.Parent = SettingsContent
+
+local UISettingsCorner = Instance.new("UICorner")
+UISettingsCorner.CornerRadius = UDim.new(0, 10)
+UISettingsCorner.Parent = UISettings
+
+local UISettingsLabel = Instance.new("TextLabel")
+UISettingsLabel.Name = "UISettingsLabel"
+UISettingsLabel.Size = UDim2.new(1, -20, 0, 40)
+UISettingsLabel.Position = UDim2.new(0, 10, 0, 10)
+UISettingsLabel.BackgroundTransparency = 1
+UISettingsLabel.Text = "Настройки интерфейса"
+UISettingsLabel.TextColor3 = ColorPalette.Text
+UISettingsLabel.TextSize = 18
+UISettingsLabel.Font = Enum.Font.GothamSemibold
+UISettingsLabel.TextXAlignment = Enum.TextXAlignment.Left
+UISettingsLabel.Parent = UISettings
+
+-- Toggle UI Lock
+local UILockToggle = Instance.new("TextButton")
+UILockToggle.Name = "UILockToggle"
+UILockToggle.Size = UDim2.new(0, 35, 0, 35)
+UILockToggle.Position = UDim2.new(0, 15, 0, 60)
+UILockToggle.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+UILockToggle.Text = ""
+UILockToggle.Parent = UISettings
+
+local UILockToggleCorner = Instance.new("UICorner")
+UILockToggleCorner.CornerRadius = UDim.new(0, 6)
+UILockToggleCorner.Parent = UILockToggle
+
+local UILockLabel = Instance.new("TextLabel")
+UILockLabel.Name = "UILockLabel"
+UILockLabel.Size = UDim2.new(1, -70, 0, 35)
+UILockLabel.Position = UDim2.new(0, 60, 0, 60)
+UILockLabel.BackgroundTransparency = 1
+UILockLabel.Text = "Заблокировать перемещение UI"
+UILockLabel.TextColor3 = ColorPalette.Text
+UILockLabel.TextSize = 16
+UILockLabel.Font = Enum.Font.Gotham
+UILockLabel.TextXAlignment = Enum.TextXAlignment.Left
+UILockLabel.Parent = UISettings
+
+-- Credits
+local CreditsFrame = Instance.new("Frame")
+CreditsFrame.Name = "CreditsFrame"
+CreditsFrame.Size = UDim2.new(1, 0, 0, 100)
+CreditsFrame.Position = UDim2.new(0, 0, 0, 200)
+CreditsFrame.BackgroundColor3 = ColorPalette.Secondary
+CreditsFrame.Parent = SettingsContent
+
+local CreditsCorner = Instance.new("UICorner")
+CreditsCorner.CornerRadius = UDim.new(0, 10)
+CreditsCorner.Parent = CreditsFrame
+
+local CreditsText = Instance.new("TextLabel")
+CreditsText.Name = "CreditsText"
+CreditsText.Size = UDim2.new(1, -20, 1, -20)
+CreditsText.Position = UDim2.new(0, 10, 0, 10)
+CreditsText.BackgroundTransparency = 1
+CreditsText.Text = "Star Farm Professional v2.0\n\nCreated for Velocity Executor"
+CreditsText.TextColor3 = ColorPalette.SubText
+CreditsText.TextSize = 14
+CreditsText.Font = Enum.Font.Gotham
+CreditsText.TextWrapped = true
+CreditsText.TextYAlignment = Enum.TextYAlignment.Center
+CreditsText.Parent = CreditsFrame
+
+-- Utility Functions
 local function TweenObject(object, properties, duration)
-    local tween = TweenService:Create(object, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), properties)
+    local tween = TweenService:Create(object, TweenInfo.new(duration or 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), properties)
     tween:Play()
     return tween
 end
 
--- Drag функция для окна
-local function MakeDraggable(frame)
-    frame.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            DragToggle = true
-            DragStart = input.Position
-            StartPos = frame.Position
-            
-            local Connection
-            Connection = input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    DragToggle = false
-                    Connection:Disconnect()
-                end
-            end)
-        end
-    end)
+-- Drag System with Boundary Check
+local isDragging = false
+local dragStart, startPos
+local UILocked = false
+
+local function UpdateUIPosition(newPos)
+    local viewportSize = workspace.CurrentCamera.ViewportSize
     
-    frame.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement then
-            DragInput = input
-        end
-    end)
+    -- Безопасные границы (отступы от краев)
+    local safePadding = 20
+    local minX = safePadding
+    local maxX = viewportSize.X - MainContainer.AbsoluteSize.X - safePadding
+    local minY = safePadding
+    local maxY = viewportSize.Y - MainContainer.AbsoluteSize.Y - safePadding
     
-    UserInputService.InputChanged:Connect(function(input)
-        if input == DragInput and DragToggle then
-            local Delta = input.Position - DragStart
-            frame.Position = UDim2.new(
-                StartPos.X.Scale,
-                StartPos.X.Offset + Delta.X,
-                StartPos.Y.Scale,
-                StartPos.Y.Offset + Delta.Y
-            )
-        end
-    end)
+    -- Ограничение позиции
+    local clampedX = math.clamp(newPos.X.Offset, minX, maxX)
+    local clampedY = math.clamp(newPos.Y.Offset, minY, maxY)
+    
+    MainContainer.Position = UDim2.new(newPos.X.Scale, clampedX, newPos.Y.Scale, clampedY)
 end
 
--- Функции для кейсов
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 and not UILocked then
+        isDragging = true
+        dragStart = input.Position
+        startPos = MainContainer.Position
+        
+        local connection
+        connection = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                isDragging = false
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if isDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        local newPos = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+        UpdateUIPosition(newPos)
+    end
+end)
+
+-- Game Functions
 local function OpenCase(caseName, amount)
     local args = {
         [1] = caseName,
@@ -503,7 +691,10 @@ local function SellAllItems()
     return success, result
 end
 
--- Функция обновления статуса
+-- Farming System
+local IsFarming = false
+local IsAutoSellEnabled = false
+
 local function UpdateStatus(text, color)
     StatusText.Text = text
     StatusText.TextColor3 = color or ColorPalette.SubText
@@ -514,158 +705,168 @@ local function UpdateSellStatus(text, color)
     SellStatusText.TextColor3 = color or ColorPalette.SubText
 end
 
--- Функция фарма
 local function StartFarming()
     if IsFarming then return end
     
-    local caseName = CaseDropdownText.Text
-    local amountText = AmountBox.Text
-    
-    if caseName == "Выберите кейс..." then
+    if not SelectedCase then
         UpdateStatus("❌ Выберите кейс!", ColorPalette.Error)
-        TweenObject(StatusFrame, {BackgroundColor3 = Color3.fromRGB(45, 30, 30)}, 0.2)
+        TweenObject(StatusFrame, {BackgroundColor3 = Color3.fromRGB(40, 30, 30)}, 0.2)
         task.wait(0.5)
         TweenObject(StatusFrame, {BackgroundColor3 = ColorPalette.Secondary}, 0.2)
         return
     end
     
+    local amountText = AmountBox.Text
     local amount = tonumber(amountText)
+    
     if not amount or amount <= 0 then
         UpdateStatus("❌ Введите корректное количество!", ColorPalette.Error)
-        TweenObject(StatusFrame, {BackgroundColor3 = Color3.fromRGB(45, 30, 30)}, 0.2)
+        TweenObject(StatusFrame, {BackgroundColor3 = Color3.fromRGB(40, 30, 30)}, 0.2)
         task.wait(0.5)
         TweenObject(StatusFrame, {BackgroundColor3 = ColorPalette.Secondary}, 0.2)
         return
     end
     
+    local delayText = DelayBox.Text
+    local delay = tonumber(delayText) or 0.1
+    
     IsFarming = true
-    StartButton.Text = "⏸️ ПАУЗА"
-    StartButton.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+    StartButton.Visible = false
+    StopButton.Visible = true
     
-    UpdateStatus("Начинаю фарм...", ColorPalette.Accent)
+    UpdateStatus("🚀 Начинаю фарм...", ColorPalette.Accent)
     
-    for i = 1, amount do
-        if not IsFarming then break end
+    spawn(function()
+        local successful = 0
+        local failed = 0
         
-        UpdateStatus(("Открываю %s (%d/%d)..."):format(caseName, i, amount), ColorPalette.Accent)
-        
-        local success, result = OpenCase(caseName, 1)
-        
-        if success then
-            UpdateStatus(("✅ Успешно открыт %s (%d/%d)"):format(caseName, i, amount), ColorPalette.Success)
+        for i = 1, amount do
+            if not IsFarming then break end
             
-            if IsAutoSellEnabled then
-                UpdateStatus("Автопродажа...", ColorPalette.Accent)
-                local sellSuccess = SellAllItems()
-                if sellSuccess then
-                    UpdateStatus(("✅ Предметы проданы после открытия %d/%d"):format(i, amount), ColorPalette.Success)
+            UpdateStatus(string.format("Открываю %s (%d/%d)...", SelectedCase, i, amount), ColorPalette.Accent)
+            
+            local success, result = OpenCase(SelectedCase, 1)
+            
+            if success then
+                successful = successful + 1
+                UpdateStatus(string.format("✅ %s открыт (%d/%d)", SelectedCase, i, amount), ColorPalette.Success)
+                
+                if IsAutoSellEnabled then
+                    task.wait(0.05)
+                    local sellSuccess = SellAllItems()
+                    if sellSuccess then
+                        UpdateStatus(string.format("💰 Продано после %d/%d", i, amount), ColorPalette.Accent)
+                    end
                 end
+            else
+                failed = failed + 1
+                UpdateStatus(string.format("❌ Ошибка: %s", tostring(result)), ColorPalette.Error)
             end
-        else
-            UpdateStatus(("❌ Ошибка при открытии %s: %s"):format(caseName, tostring(result)), ColorPalette.Error)
+            
+            task.wait(delay)
         end
         
-        task.wait(0.1) -- Задержка между открытиями
-    end
-    
-    IsFarming = false
-    StartButton.Text = "🚀 НАЧАТЬ ФАРМ"
-    StartButton.BackgroundColor3 = ColorPalette.Success
-    
-    if IsFarming then
-        UpdateStatus("✅ Фарм завершен!", ColorPalette.Success)
-    else
-        UpdateStatus("⏸️ Фарм остановлен", ColorPalette.SubText)
-    end
+        IsFarming = false
+        StartButton.Visible = true
+        StopButton.Visible = false
+        
+        if successful > 0 then
+            UpdateStatus(string.format("✅ Завершено! Успешно: %d, Ошибок: %d", successful, failed), ColorPalette.Success)
+        else
+            UpdateStatus("❌ Фарм завершен с ошибками", ColorPalette.Error)
+        end
+    end)
 end
 
--- Подключение событий
-MakeDraggable(TitleBar)
+local function StopFarming()
+    IsFarming = false
+    StartButton.Visible = true
+    StopButton.Visible = false
+    UpdateStatus("⏸️ Фарм остановлен пользователем", ColorPalette.Warning)
+end
 
--- Закрытие окна
+-- UI Events
+-- Close Button
 CloseButton.MouseButton1Click:Connect(function()
-    TweenObject(MainFrame, {Size = UDim2.new(0, 500, 0, 0), Position = UDim2.new(0.5, -250, 0.5, -300)}, 0.3)
+    TweenObject(MainContainer, {Size = UDim2.new(0, 0, 0, 0)}, 0.3)
     task.wait(0.3)
     ScreenGui:Destroy()
 end)
 
--- Анимация при наведении на кнопку закрытия
 CloseButton.MouseEnter:Connect(function()
-    TweenObject(CloseButton, {BackgroundColor3 = Color3.fromRGB(255, 80, 80)}, 0.2)
+    TweenObject(CloseButton, {BackgroundColor3 = Color3.fromRGB(240, 80, 80)}, 0.2)
 end)
 
 CloseButton.MouseLeave:Connect(function()
-    TweenObject(CloseButton, {BackgroundColor3 = Color3.fromRGB(255, 60, 60)}, 0.2)
+    TweenObject(CloseButton, {BackgroundColor3 = Color3.fromRGB(220, 70, 70)}, 0.2)
 end)
 
--- Переключение вкладок
-OpenTabButton.MouseButton1Click:Connect(function()
-    OpenSection.Visible = true
-    SellSection.Visible = false
-    OpenTabButton.BackgroundColor3 = ColorPalette.Accent
-    SellTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-    OpenTabButton.TextColor3 = ColorPalette.Text
-    SellTabButton.TextColor3 = ColorPalette.SubText
-end)
+-- Tab Switching
+local function SwitchTab(tabName)
+    OpenTab.Visible = (tabName == "Open")
+    SellTab.Visible = (tabName == "Sell")
+    SettingsTab.Visible = (tabName == "Settings")
+    
+    for i, tab in ipairs(Tabs) do
+        local tabButton = TabButtons:FindFirstChild(tab.Name .. "Tab")
+        if tabButton then
+            if tab.Name == tabName then
+                TweenObject(tabButton, {BackgroundColor3 = ColorPalette.Accent}, 0.2)
+            else
+                TweenObject(tabButton, {BackgroundColor3 = Color3.fromRGB(40, 40, 50)}, 0.2)
+            end
+        end
+    end
+end
 
-SellTabButton.MouseButton1Click:Connect(function()
-    OpenSection.Visible = false
-    SellSection.Visible = true
-    SellTabButton.BackgroundColor3 = ColorPalette.Accent
-    OpenTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-    SellTabButton.TextColor3 = ColorPalette.Text
-    OpenTabButton.TextColor3 = ColorPalette.SubText
-end)
+for i, tab in ipairs(Tabs) do
+    local tabButton = TabButtons:FindFirstChild(tab.Name .. "Tab")
+    if tabButton then
+        tabButton.MouseButton1Click:Connect(function()
+            SwitchTab(tab.Name)
+        end)
+    end
+end
 
--- Dropdown логика
-local IsDropdownOpen = false
-CaseDropdownButton.MouseButton1Click:Connect(function()
-    IsDropdownOpen = not IsDropdownOpen
-    CaseDropdownMenu.Visible = IsDropdownOpen
-    CaseDropdownArrow.Text = IsDropdownOpen and "▲" or "▼"
-end)
-
--- Автопродажа toggle
+-- Auto Sell Toggle
 AutoSellToggle.MouseButton1Click:Connect(function()
     IsAutoSellEnabled = not IsAutoSellEnabled
     if IsAutoSellEnabled then
         TweenObject(AutoSellToggle, {BackgroundColor3 = ColorPalette.Success}, 0.2)
-        UpdateStatus("✅ Автопродажа включена", ColorPalette.Success)
+        AutoSellLabel.TextColor3 = ColorPalette.Success
     else
         TweenObject(AutoSellToggle, {BackgroundColor3 = Color3.fromRGB(60, 60, 70)}, 0.2)
-        UpdateStatus("❌ Автопродажа выключена", ColorPalette.SubText)
+        AutoSellLabel.TextColor3 = ColorPalette.Text
     end
 end)
 
--- Кнопка старта
-StartButton.MouseButton1Click:Connect(function()
-    if IsFarming then
-        IsFarming = false
-        StartButton.Text = "🚀 НАЧАТЬ ФАРМ"
-        StartButton.BackgroundColor3 = ColorPalette.Success
-        UpdateStatus("⏸️ Фарм остановлен", ColorPalette.SubText)
+-- UI Lock Toggle
+UILockToggle.MouseButton1Click:Connect(function()
+    UILocked = not UILocked
+    if UILocked then
+        TweenObject(UILockToggle, {BackgroundColor3 = ColorPalette.Accent}, 0.2)
+        UILockLabel.Text = "Перемещение UI заблокировано"
+        UILockLabel.TextColor3 = ColorPalette.Accent
     else
-        StartFarming()
+        TweenObject(UILockToggle, {BackgroundColor3 = Color3.fromRGB(60, 60, 70)}, 0.2)
+        UILockLabel.Text = "Заблокировать перемещение UI"
+        UILockLabel.TextColor3 = ColorPalette.Text
     end
 end)
 
--- Анимации при наведении
-StartButton.MouseEnter:Connect(function()
-    if not IsFarming then
-        TweenObject(StartButton, {BackgroundColor3 = Color3.fromRGB(0, 200, 120)}, 0.2)
-    end
+-- Start/Stop Farming
+StartButton.MouseButton1Click:Connect(function()
+    StartFarming()
 end)
 
-StartButton.MouseLeave:Connect(function()
-    if not IsFarming then
-        TweenObject(StartButton, {BackgroundColor3 = ColorPalette.Success}, 0.2)
-    end
+StopButton.MouseButton1Click:Connect(function()
+    StopFarming()
 end)
 
--- Кнопка продажи
+-- Sell All Items
 SellAllButton.MouseButton1Click:Connect(function()
-    UpdateSellStatus("Продаю все предметы...", ColorPalette.Accent)
-    TweenObject(SellAllButton, {BackgroundColor3 = Color3.fromRGB(0, 140, 255)}, 0.2)
+    UpdateSellStatus("⏳ Продаю все предметы...", ColorPalette.Accent)
+    TweenObject(SellAllButton, {BackgroundColor3 = Color3.fromRGB(0, 130, 230)}, 0.2)
     
     local success, result = SellAllItems()
     
@@ -673,28 +874,74 @@ SellAllButton.MouseButton1Click:Connect(function()
         UpdateSellStatus("✅ Все предметы успешно проданы!", ColorPalette.Success)
         TweenObject(SellAllButton, {BackgroundColor3 = ColorPalette.Success}, 0.2)
     else
-        UpdateSellStatus(("❌ Ошибка при продаже: %s"):format(tostring(result)), ColorPalette.Error)
+        UpdateSellStatus(string.format("❌ Ошибка: %s", tostring(result)), ColorPalette.Error)
         TweenObject(SellAllButton, {BackgroundColor3 = ColorPalette.Error}, 0.2)
     end
     
-    task.wait(1)
+    task.wait(1.5)
     TweenObject(SellAllButton, {BackgroundColor3 = ColorPalette.Accent}, 0.2)
+    UpdateSellStatus("Статус: Готов к продаже", ColorPalette.SubText)
 end)
 
-SellAllButton.MouseEnter:Connect(function()
-    TweenObject(SellAllButton, {BackgroundColor3 = Color3.fromRGB(0, 140, 255)}, 0.2)
-end)
+-- Hover Effects
+local function AddHoverEffect(button, normalColor, hoverColor)
+    button.MouseEnter:Connect(function()
+        if button.Name == "StartButton" and IsFarming then return end
+        if button.Name == "SellAllButton" and SellAllButton.BackgroundColor3 == ColorPalette.Success then return end
+        TweenObject(button, {BackgroundColor3 = hoverColor}, 0.2)
+    end)
+    
+    button.MouseLeave:Connect(function()
+        if button.Name == "StartButton" then
+            TweenObject(button, {BackgroundColor3 = normalColor}, 0.2)
+        elseif button.Name == "SellAllButton" then
+            if SellAllButton.BackgroundColor3 == ColorPalette.Success then
+                TweenObject(button, {BackgroundColor3 = ColorPalette.Success}, 0.2)
+            else
+                TweenObject(button, {BackgroundColor3 = normalColor}, 0.2)
+            end
+        else
+            TweenObject(button, {BackgroundColor3 = normalColor}, 0.2)
+        end
+    end)
+end
 
-SellAllButton.MouseLeave:Connect(function()
-    TweenObject(SellAllButton, {BackgroundColor3 = ColorPalette.Accent}, 0.2)
-end)
+-- Apply hover effects
+AddHoverEffect(StartButton, ColorPalette.Success, Color3.fromRGB(0, 200, 120))
+AddHoverEffect(StopButton, ColorPalette.Error, Color3.fromRGB(240, 90, 90))
+AddHoverEffect(SellAllButton, ColorPalette.Accent, Color3.fromRGB(0, 130, 230))
 
--- Анимация появления
-MainFrame.Size = UDim2.new(0, 500, 0, 0)
-MainFrame.Position = UDim2.new(0.5, -250, 0.5, -300)
-TweenObject(MainFrame, {Size = UDim2.new(0, 500, 0, 600), Position = UDim2.new(0.5, -250, 0.5, -300)}, 0.5)
+-- Apply to all case buttons
+for _, button in pairs(CaseButtons) do
+    button.MouseEnter:Connect(function()
+        if SelectedCase ~= button.Name then
+            TweenObject(button, {BackgroundColor3 = Color3.fromRGB(70, 70, 80)}, 0.2)
+        end
+    end)
+    
+    button.MouseLeave:Connect(function()
+        if SelectedCase ~= button.Name then
+            TweenObject(button, {BackgroundColor3 = Color3.fromRGB(50, 50, 60)}, 0.2)
+        end
+    end)
+end
 
-UpdateStatus("✨ Star Farm Script загружен!\nВыберите кейс и начните фарм.", ColorPalette.Accent)
+-- Apply to tab buttons
+for i, tab in ipairs(Tabs) do
+    local tabButton = TabButtons:FindFirstChild(tab.Name .. "Tab")
+    if tabButton and tab.Name ~= "Open" then
+        AddHoverEffect(tabButton, Color3.fromRGB(40, 40, 50), Color3.fromRGB(60, 60, 70))
+    end
+end
+
+-- Initial animation
+MainContainer.Size = UDim2.new(0, 0, 0, 0)
+MainContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+
+TweenObject(MainContainer, {
+    Size = UDim2.new(0, 500, 0, 600),
+    Position = UDim2.new(0.5, -250, 0.5, -300)
+}, 0.5)
 
 -- Anti-AFK
 local VirtualInputManager = game:GetService("VirtualInputManager")
@@ -702,15 +949,19 @@ local AFKConnection
 
 AFKConnection = game:GetService("Players").LocalPlayer.Idled:Connect(function()
     VirtualInputManager:SendKeyEvent(true, "F", false, game)
-    task.wait()
+    task.wait(0.1)
     VirtualInputManager:SendKeyEvent(false, "F", false, game)
 end)
 
--- Очистка при уничтожении
+-- Cleanup
 ScreenGui.Destroying:Connect(function()
     if AFKConnection then
         AFKConnection:Disconnect()
     end
 end)
 
-warn("🌟 Star Farm Script успешно загружен! UI создано.")
+-- Initial status
+UpdateStatus("✨ Star Farm Professional загружен!\nВыберите кейс и настройте параметры.", ColorPalette.Accent)
+UpdateSellStatus("Статус: Ожидание действий...", ColorPalette.SubText)
+
+warn("⭐ Star Farm Professional успешно загружен!")
